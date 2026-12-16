@@ -1,0 +1,21 @@
+[package]
+name = "nd-difftest"
+description = "Differential tests and benchmark: the new engine against the frozen v0 reference model"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nd-types.workspace = true
+nd-crypto.workspace = true
+nd-engine = { workspace = true, features = ["testkit"] }
+nd-zk = { path = "../nd-zk" }
+v0-types = { package = "nd-v0-types", path = "../v0/nd-types" }
+v0-crypto = { package = "nd-v0-crypto", path = "../v0/nd-crypto" }
+v0-engine = { package = "nd-v0-engine", path = "../v0/nd-engine" }
+
+[[bin]]
+name = "nd-bench-v0"
+path = "src/bin/bench.rs"

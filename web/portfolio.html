@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="neodymium" data-pair="theme" data-radius="crisp" data-density="regular" data-ticket="right">
+<head>
+<meta charset="utf-8">
+<title>Neodymium · Portfolio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+try { const p = JSON.parse(localStorage.getItem("nd.ui") || "{}"); if (p.pv !== 4) { p.theme = "neodymium"; p.pair = "theme"; } for (const k of ["theme", "pair", "radius", "density", "ticket", "sound"]) if (p[k]) document.documentElement.dataset[k] = p[k]; } catch (e) {}
+</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="portfolio">
+<script src="shell.js"></script>
+<main class="sh-main" id="view"><div class="sh-wrap">
+
+  <div class="strip" aria-label="Account summary">
+    <div class="strip-id">
+      <h1>Portfolio</h1>
+      <span class="lbl" id="acct-sub">Account – · Cross margin</span>
+    </div>
+    <div class="skv"><span>Equity</span><span id="s-eq">–</span></div>
+    <div class="skv"><span>Unrealized PnL</span><span id="s-upnl">–</span></div>
+    <div class="skv"><span>Available margin</span><span id="s-avail">–</span></div>
+    <div class="skv"><span>Margin ratio</span><span id="s-ratio">–</span></div>
+    <div class="skv"><span>Effective leverage</span><span id="s-lev">–</span></div>
+    <div class="skv"><span>Volume 30d</span><span id="s-vol">–</span></div>
+    <div class="strip-sp"></div>
+    <div class="strip-acts">
+      <button type="button" class="ab-ghost" id="csv">Export CSV</button>
+      <button type="button" class="ab-ghost" id="wd-btn">Withdraw</button>
+      <a class="ab-ghost" id="trade-link" href="index.html">Open terminal</a>
+    </div>
+  </div>
+
+  <div class="desk" id="wrap">
+    <div class="pf-row1">
+      <section class="panel pf-wide" aria-label="Equity">
+        <div class="ph">
+          <h2 class="pt">Account equity</h2>
+          <div class="tablist" id="views" role="tablist" aria-label="Chart">
+            <button type="button" class="tab on" role="tab" aria-selected="true" data-v="equity">Equity</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-v="pnl">PnL</button>
+          </div>
+          <div class="ph-sp"></div>
+          <div class="tablist" id="range" role="tablist" aria-label="Range">
+            <button type="button" class="tab m" role="tab" data-v="86400000">1D</button>
+            <button type="button" class="tab m" role="tab" data-v="604800000">1W</button>
+            <button type="button" class="tab m" role="tab" data-v="2592000000">1M</button>
+            <button type="button" class="tab m" role="tab" data-v="7776000000">3M</button>
+            <button type="button" class="tab m" role="tab" data-v="0">All</button>
+          </div>
+        </div>
+        <div class="pf-eq-body">
+          <div class="pf-big">
+            <span class="m big" id="eq-big">–</span>
+            <span class="m d" id="eq-delta"></span>
+            <span class="lbl" id="eq-range"></span>
+          </div>
+          <div class="pf-chart" id="eq-chart"></div>
+        </div>
+      </section>
+
+      <section class="panel pf-side" aria-label="Margin health">
+        <div class="ph"><h2 class="pt">Margin health</h2><div class="ph-sp"></div><a class="ph-a" id="doc-link" href="docs.html#margin">How margin works</a></div>
+        <div class="pf-mh-body">
+          <div class="pf-ratio">
+            <span class="m big" id="mh-ratio">–</span>
+            <span class="lbl" style="font-size:12px">Margin ratio · liquidation at 100%</span>
+          </div>
+          <div class="meter"><span id="mh-bar" style="width:0%;background:var(--ink)"></span></div>
+          <div class="pf-lines">
+            <div class="line"><span class="k">Initial margin requirement</span><span class="m" id="mh-im">–</span></div>
+            <div class="line"><span class="k">Maintenance margin</span><span class="m" id="mh-mm">–</span></div>
+            <div class="line"><span class="k">Equity above maintenance</span><span class="m" id="mh-buf">–</span></div>
+            <div class="line"><span class="k">Worst single-asset move to liq.</span><span class="m" id="mh-worst">–</span></div>
+            <div class="line"><span class="k">Withdrawable now</span><span class="m" id="mh-wd">–</span></div>
+          </div>
+          <div class="ph-sp"></div>
+          <div class="pf-fall" role="group" aria-label="Liquidation waterfall">
+            <div class="lbl pf-fall-hd">Liquidation waterfall</div>
+            <ol id="fall">
+              <li class="on"><i>0</i><b>Healthy</b><span>Current</span></li>
+              <li><i>1</i><b>Partial close</b><span>MR ≥ 100%</span></li>
+              <li><i>2</i><b>Vault takeover</b><span>Book too thin</span></li>
+              <li><i>3</i><b>Insurance fund</b><span>Bad debt</span></li>
+              <li><i>4</i><b>Indexed ADL</b><span>Fund exhausted</span></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="pf-row2">
+      <section class="panel pf-wide" aria-label="Activity">
+        <div class="ph">
+          <div class="tablist" id="tabs" aria-label="Activity"></div>
+          <div class="ph-sp"></div>
+          <a class="ph-a" id="rc-link" href="receipts.html">All receipts</a>
+        </div>
+        <div class="scroll" id="pane"></div>
+      </section>
+
+      <section class="panel pf-side" aria-label="Exposure and fees">
+        <div class="ph"><h2 class="pt">Exposure</h2><div class="ph-sp"></div><span class="m lbl" id="ex-gross" style="margin-right:4px"></span></div>
+        <div class="pf-ex-body">
+          <div id="expo" style="display:flex;flex-direction:column;gap:11px"><span class="pf-none">Flat across all markets.</span></div>
+          <div class="ph-sp"></div>
+          <div class="pf-fees">
+            <div class="line"><span class="k">Fees</span><span><b style="font-weight:600">None</b> <span class="m lbl" style="font-size:12px">maker 0 / taker 0 bps</span></span></div>
+            <div class="m lbl"><span id="fee-vol">– traded, 30d</span><span>Zero fees on every order</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+</div></main>
+<script>
+window.ND = { node: "http://127.0.0.1:8080" };
+</script>
+<script type="module" src="page-portfolio.js"></script>
+</body>
+</html>

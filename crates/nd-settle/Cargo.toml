@@ -1,0 +1,51 @@
+[package]
+name = "nd-settle"
+description = "Settlement circuit: native model of the proven state, the batch circuit, proving"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nd-types.workspace = true
+nd-engine.workspace = true
+nd-zk = { path = "../nd-zk" }
+ark-ff = { version = "0.6", features = ["asm", "parallel"] }
+ark-ec = { version = "0.6", features = ["parallel"] }
+ark-poly = { version = "0.6", features = ["parallel"] }
+ark-std = { version = "0.6", features = ["parallel"] }
+ark-bn254 = { version = "0.6", features = ["asm"] }
+ark-ed-on-bn254 = { version = "0.6", features = ["r1cs"] }
+ark-relations = "0.6"
+ark-r1cs-std = "0.6"
+ark-groth16 = { version = "0.6", features = ["parallel"] }
+ark-snark = "0.6"
+ark-serialize = "0.6"
+rayon = "1"
+borsh.workspace = true
+ureq.workspace = true
+serde_json.workspace = true
+hex.workspace = true
+sha2.workspace = true
+sha3.workspace = true
+getrandom = "0.3"
+
+[dev-dependencies]
+nd-engine = { workspace = true, features = ["testkit"] }
+
+[features]
+testkit = ["nd-engine/testkit"]
+
+[[bin]]
+name = "nd-settle"
+path = "src/bin/settle.rs"
+required-features = ["testkit"]
+
+[[bin]]
+name = "settle-verifier"
+path = "src/bin/settle_verifier.rs"
+
+[[bin]]
+name = "nd-prover"
+path = "src/bin/prover.rs"

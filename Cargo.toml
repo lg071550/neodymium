@@ -1,0 +1,115 @@
+[workspace]
+resolver = "3"
+exclude = ["guest"]
+members = [
+    "crates/nd-types",
+    "crates/nd-crypto",
+    "crates/nd-tree",
+    "crates/nd-engine",
+    "crates/nd-program",
+    "crates/nd-replica",
+    "crates/nd-node",
+    "crates/nd-zk",
+    "crates/nd-settle",
+    "crates/nd-mm",
+    "crates/nd-sim",
+    "crates/nd-difftest",
+    "crates/v0/nd-types",
+    "crates/v0/nd-crypto",
+    "crates/v0/nd-engine",
+    "crates/v0/nd-node",
+    "crates/nd-server",
+    "crates/nd-sdk",
+    "crates/nd-wasm",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+description = "Deterministic perpetual-futures exchange with zero-knowledge validity proofs"
+publish = false
+
+[workspace.dependencies]
+borsh = { version = "1", features = ["derive"] }
+sha2 = "0.10"
+sha3 = "0.10"
+k256 = { version = "0.14", features = ["ecdsa"] }
+ed25519-dalek = "3"
+crc32fast = "1"
+
+nd-types = { path = "crates/nd-types" }
+nd-crypto = { path = "crates/nd-crypto" }
+nd-tree = { path = "crates/nd-tree" }
+nd-engine = { path = "crates/nd-engine" }
+nd-program = { path = "crates/nd-program" }
+nd-replica = { path = "crates/nd-replica" }
+nd-node = { path = "crates/nd-node" }
+nd-zk = { path = "crates/nd-zk" }
+nd-mm = { path = "crates/nd-mm" }
+nd-sdk = { path = "crates/nd-sdk" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
+axum = { version = "0.8", features = ["ws"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+hex = "0.4"
+ureq = { version = "2", features = ["json"] }
+tower-http = { version = "0.6", features = ["cors", "fs", "set-header"] }
+
+[profile.dev]
+overflow-checks = true
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev.package.nd-zk]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 16
+overflow-checks = true
+
+[profile.release.package.ark-ff]
+overflow-checks = false
+opt-level = 3
+
+[profile.release.package.ark-ec]
+overflow-checks = false
+opt-level = 3
+
+[profile.release.package.ark-bn254]
+overflow-checks = false
+opt-level = 3
+
+[profile.release.package.ark-poly]
+overflow-checks = false
+opt-level = 3
+
+[profile.release.package.ark-groth16]
+overflow-checks = false
+opt-level = 3
+
+[profile.release.package.ark-relations]
+overflow-checks = false
+opt-level = 3
+
+[profile.release.package.ark-r1cs-std]
+overflow-checks = false
+opt-level = 3
+
+[profile.release.package.ark-ed-on-bn254]
+overflow-checks = false
+opt-level = 3
+
+[profile.release.package.ark-crypto-primitives]
+overflow-checks = false
+opt-level = 3
+
+[profile.release.package.nd-zk]
+overflow-checks = false
+opt-level = 3
+
+[profile.dev.package.nd-settle]
+opt-level = 3

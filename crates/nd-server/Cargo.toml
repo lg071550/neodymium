@@ -1,0 +1,53 @@
+[package]
+name = "nd-server"
+description = "The networked Neodymium node: core thread, simulated oracle, keeper, HTTP and WebSocket API"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+
+default = ["dev"]
+dev = []
+
+[[bin]]
+name = "neodymium-node"
+path = "src/main.rs"
+
+[[bin]]
+name = "nd-fullnode"
+path = "src/bin/fullnode.rs"
+
+[[bin]]
+name = "nd-frontend"
+path = "src/bin/frontend.rs"
+
+[[bin]]
+name = "nd-oracle"
+path = "src/bin/oracle.rs"
+
+[[bin]]
+name = "nd-migrate"
+path = "src/bin/migrate.rs"
+
+[dependencies]
+tower-http.workspace = true
+nd-replica.workspace = true
+ureq.workspace = true
+tungstenite = { version = "0.29", features = ["rustls-tls-webpki-roots"] }
+nd-types.workspace = true
+nd-crypto.workspace = true
+nd-engine.workspace = true
+nd-node.workspace = true
+nd-zk.workspace = true
+nd-settle = { path = "../nd-settle" }
+borsh.workspace = true
+tokio.workspace = true
+axum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hex.workspace = true
+sha2.workspace = true
+getrandom = "0.3"

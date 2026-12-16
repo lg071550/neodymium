@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-theme="neodymium" data-pair="theme" data-radius="crisp" data-density="regular" data-ticket="right">
+<head>
+<meta charset="utf-8">
+<title>Neodymium · Liquidity Pool</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+try { const p = JSON.parse(localStorage.getItem("nd.ui") || "{}"); if (p.pv !== 4) { p.theme = "neodymium"; p.pair = "theme"; } for (const k of ["theme", "pair", "radius", "density", "ticket", "sound"]) if (p[k]) document.documentElement.dataset[k] = p[k]; } catch (e) {}
+</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="pool">
+<script src="shell.js"></script>
+<main class="sh-main" id="view"><div class="sh-wrap">
+
+  <div class="strip" aria-label="Vault summary">
+    <div class="strip-id">
+      <h1>Neodymium Liquidity Vault</h1>
+      <span class="lbl" id="pool-sub">NLPV · experimental liquidity pool · trading losses and exit fees apply</span>
+    </div>
+    <div class="skv"><span>Total value locked</span><span id="s-tvl">–</span></div>
+    <div class="skv"><span>Share price</span><span id="s-px">–</span></div>
+    <div class="skv"><span id="s-apr-k">APR, 30d realized</span><span id="s-apr">–</span></div>
+    <div class="skv"><span>Utilization</span><span id="s-util">–</span></div>
+    <div class="skv"><span>Free liquidity</span><span id="s-free">–</span></div>
+    <div class="skv"><span>Insurance fund</span><span id="s-ins">–</span></div>
+  </div>
+
+  <div class="desk" id="wrap">
+    <div class="pl-row1">
+      <section class="panel pf-wide" aria-label="Share price">
+        <div class="ph">
+          <h2 class="pt">Share price</h2>
+          <span class="m lbl" id="px-head" style="margin-right:10px"></span>
+          <div class="ph-sp"></div>
+          <div class="tablist" id="range" role="tablist" aria-label="Range">
+            <button type="button" class="tab m" role="tab" data-v="2592000000">30D</button>
+            <button type="button" class="tab m" role="tab" data-v="7776000000">90D</button>
+            <button type="button" class="tab m" role="tab" data-v="31536000000">1Y</button>
+            <button type="button" class="tab m" role="tab" data-v="0">All</button>
+          </div>
+        </div>
+        <div class="pl-chart-body"><div class="pf-chart" id="chart"></div></div>
+      </section>
+
+      <section class="panel pf-side" aria-label="Liquidity ticket">
+        <div class="ph">
+          <div class="tablist" role="tablist" aria-label="Deposit or redeem">
+            <button type="button" class="tab on" role="tab" aria-selected="true" id="mode-dep">Deposit</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" id="mode-red">Redeem</button>
+          </div>
+        </div>
+        <div class="pl-tk" id="ticket">
+          <div class="pl-vt" id="tk-target" hidden><span>Into <b id="tk-target-name" style="color:var(--ink)"></b></span><button type="button" class="ab-ghost xs" id="tk-nlpv">Back to NLPV</button></div>
+          <div class="pl-field">
+            <div class="line"><label class="k" for="amt" id="amt-lbl">Amount</label><span class="m lbl" style="font-size:12px" id="amt-bal"></span></div>
+            <label class="inp"><input id="amt" value="1,000" inputmode="decimal" autocomplete="off" aria-labelledby="amt-lbl"><span class="u" id="amt-unit">USDC</span><button type="button" class="ab-ghost xs" id="amt-max">Max</button></label>
+          </div>
+          <div class="pl-est" id="est"></div>
+          <button type="button" class="ab-pri pl-cta" id="go">Deposit</button>
+          <p class="pl-msg" id="msg" role="status"></p>
+          <p class="pl-note">Shares are priced at NAV and can't be transferred. Exits are paid from free liquidity; open positions are never force-sold to pay them.</p>
+          <div class="ph-sp"></div>
+          <div class="pl-hold">
+            <div class="line"><span class="k">Your shares</span><span class="m" id="h-sh">–</span></div>
+            <div class="line"><span class="k">Value</span><span class="m" id="h-val">–</span></div>
+            <div class="line"><span class="k">Unlocks</span><span class="m" id="h-unl">–</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="pl-row2">
+      <section class="panel" aria-label="Capital utilization">
+        <div class="line"><span style="font-weight:600">Capital utilization</span><span class="m" id="u-pct">–</span></div>
+        <div class="meter"><span id="u-bar" style="width:0%;background:var(--ink)"></span></div>
+        <div class="line"><span class="k">Drawdown brake</span><span style="color:var(--ab-ink2)" id="u-brake">–</span></div>
+        <div class="line"><span class="k">Inventory cap</span><span class="m" id="u-cap">–</span></div>
+        <div class="line"><span class="k">Free for exits now</span><span class="m" id="u-free">–</span></div>
+      </section>
+      <section class="panel" aria-label="Pool book">
+        <div class="line"><span style="font-weight:600">Pool book</span><span class="m" id="b-net">–</span></div>
+        <div class="pl-split"><span id="b-l" style="width:50%;background:var(--buy)"></span><span id="b-s" style="flex:1;background:var(--sell)"></span></div>
+        <div class="line"><span class="up m" id="b-long">Long –</span><span class="dn m" id="b-short">Short –</span></div>
+        <div class="line"><span class="k">Net as share of gross</span><span class="m" id="b-share">–</span></div>
+        <div class="line"><span class="k">Insurance fund (separate)</span><span class="m" id="b-ins">–</span></div>
+      </section>
+    </div>
+
+    <section class="panel pl-vaults" aria-label="Vaults">
+      <div class="ph">
+        <div class="tablist" id="tabs" aria-label="Vaults"></div>
+        <div class="ph-sp"></div>
+        <button type="button" class="ab-ghost sm" id="vc-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="vc-pop">Deploy a strategy vault</button>
+      </div>
+      <div class="scroll" id="pane"></div>
+    </section>
+  </div>
+
+</div></main>
+
+<form class="pop" id="vc-pop" role="dialog" aria-labelledby="vc-title" hidden>
+  <div class="row"><h2 id="vc-title">Deploy a strategy vault</h2><button type="button" class="icon" id="vc-x" aria-label="Close"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
+  <div class="vc-grid">
+    <label class="wide">Vault name<span class="field sm"><input id="vc-name" type="text" maxlength="24" placeholder="Alpha Perp MM" autocomplete="off"></span></label>
+    <label>Performance fee (HWM)<span class="field sm"><input id="vc-fee" type="number" min="0" max="20" step="0.5" value="10"><span class="unit">%</span></span></label>
+    <label>Lockup<span class="field sm"><input id="vc-lock" type="number" min="0" max="14" step="1" value="1"><span class="unit">days</span></span></label>
+    <label class="wide">Max leverage<span class="field sm"><input id="vc-lev" type="number" min="1" max="50" step="1" value="10"><span class="unit">x</span></span></label>
+  </div>
+  <p class="menu-note">20% automated drawdown brake · 5% minimum operator co-investment.</p>
+  <button type="submit" class="ab-pri" id="vc-go">Deploy vault</button>
+  <p class="pl-msg" id="vc-msg" role="status"></p>
+</form>
+<script>
+window.ND = { node: "http://127.0.0.1:8080" };
+</script>
+<script type="module" src="page-pool.js"></script>
+</body>
+</html>

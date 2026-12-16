@@ -1,0 +1,14 @@
+Market icons
+
+atlas.png is built from the files in src/ by node tools/build_icons.mjs. manifest.json gives the order and the cell layout.
+
+The logos are trademarks of their owners. They identify the markets and imply no endorsement. They are not covered by this repository's MIT license.
+
+Sources:
+  BTC, ETH, BNB, XRP, DOGE, AVAX, LINK   cryptocurrency-icons (https://github.com/spothq/cryptocurrency-icons), CC0 1.0
+  AAPL, NVDA, TSLA, META, AMZN           glyph outlines from Simple Icons (https://github.com/simple-icons/simple-icons), CC0 1.0, coloured here
+  SOL, SUI, HYPE                         the projects' published marks
+  GOOGL                                  Google's published "G" mark
+  MSFT, COIN                             redrawn here from basic shapes
+  SPY, QQQ, XAU, XAG, XPT, COPPER, WTI,  drawn for this project, MIT
+  BRENT, NATGAS

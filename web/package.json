@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/pool-preview.mjs test/settlement.mjs test/receipt.mjs test/submission.mjs" }
+}

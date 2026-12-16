@@ -1,0 +1,19 @@
+[package]
+name = "nd-wasm"
+description = "The browser's signer: session keys and transaction signing, compiled to WebAssembly"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+nd-types.workspace = true
+nd-zk.workspace = true
+borsh.workspace = true
+serde_json.workspace = true
+hex.workspace = true
+wasm-bindgen = "=0.2.100"

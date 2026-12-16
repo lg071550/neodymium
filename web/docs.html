@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en" data-theme="neodymium" data-pair="theme" data-radius="crisp" data-density="regular" data-ticket="right">
+<head>
+<meta charset="utf-8">
+<title>Neodymium · Docs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+try { const p = JSON.parse(localStorage.getItem("nd.ui") || "{}"); if (p.pv !== 4) { p.theme = "neodymium"; p.pair = "theme"; } for (const k of ["theme", "pair", "radius", "density", "ticket", "sound"]) if (p[k]) document.documentElement.dataset[k] = p[k]; } catch (e) {}
+</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="docs">
+<script src="shell.js"></script>
+<main class="sh-main" id="view"><div class="sh-wrap"><div class="dx">
+
+  <nav class="dx-nav" aria-label="Documentation">
+    <label class="dx-search">
+      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.8 10.8L14 14"/></svg>
+      <input id="dx-q" aria-label="Search docs" placeholder="Search docs" autocomplete="off">
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+    <div class="dx-grp"><span>Protocol</span><a class="dx-side" href="#overview">Overview</a><a class="dx-side" href="#trust">Trust model</a><a class="dx-side" href="#markets">Markets</a></div>
+    <div class="dx-grp"><span>Trading</span><a class="dx-side" href="#micro">Market microstructure</a><a class="dx-side" href="#margin">Margin and leverage</a><a class="dx-side" href="#liq">Liquidation waterfall</a><a class="dx-side" href="#funding">Funding</a></div>
+    <div class="dx-grp"><span>Settlement</span><a class="dx-side" href="#proofs">Validity proofs</a><a class="dx-side" href="#receipts">Verifying receipts</a><a class="dx-side" href="#vaults">LP vaults and solvency</a></div>
+    <div class="dx-grp"><span>Build</span><a class="dx-side" href="#sdk">SDK and API</a><a class="dx-side" href="#local">Run the local stack</a></div>
+    <p class="dx-noresult" id="dx-none" hidden>No topic matches.</p>
+  </nav>
+
+  <div class="dx-body">
+    <div class="prose" id="dx-article">
+
+      <article data-doc="overview" data-crumb="Protocol" hidden>
+        <h1>Overview</h1>
+        <p>Neodymium is an experimental perpetual-futures exchange. A sequencer runs the matching engine and commits to a log. Replicas replay that log. Local settlement pairs a Groth16 proof with authenticated state updates checked by the Rollup.</p>
+        <div class="dx-note"><span class="lbl">Demo</span><p>Use test funds only. Maker and taker fees are zero in the demo. Funding, liquidation penalties, vault fees and losses can change your balance.</p></div>
+        <h2>Units of time</h2>
+        <div class="dx-tw"><table class="dt">
+          <thead><tr><th>Unit</th><th>Length</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td>Tick</td><td class="m">1 ms</td><td class="n">The sequencer's logical clock. Every transaction gets an ingress tick.</td></tr>
+            <tr><td>Block</td><td class="m">100 ms</td><td class="n">A signed header commits to the ingest-log hash, the event root and the state root.</td></tr>
+            <tr><td>Batch</td><td class="m">Up to 72 ops</td><td class="n">The local prover groups operations by signature count, actions, balance updates and verification cost. A single log entry can span batches.</td></tr>
+          </tbody>
+        </table></div>
+        <h2>Levels of finality</h2>
+        <p>An acknowledgement, inclusion in a signed block, a local proof report and acceptance by the Rollup are different milestones. The node reports progress. Check the contract directly for L1 state. There is no fixed completion time.</p>
+        <h2>Components</h2>
+        <p>A gateway checks signatures and rate limits, a single-threaded sequencer core orders and executes, a block builder maintains the state tree, a background prover builds custody batches, and Solidity contracts on a local Ethereum chain hold custody, verify proofs and provide the escape hatch. The whole stack starts on one machine.</p>
+      </article>
+
+      <article data-doc="trust" data-crumb="Protocol" hidden>
+        <h1>Trust model</h1>
+        <p>The demo depends on the sequencer, price sources, governance, an allowlisted custody prover and a local proof setup. A valid proof checks the circuit constraints for a batch. Some engine decisions remain outside those constraints.</p>
+        <h2>What each component checks</h2>
+        <div class="dx-tw"><table class="dt">
+          <thead><tr><th>Property</th><th>How it is enforced</th></tr></thead>
+          <tbody>
+            <tr><td>Authorization</td><td class="n">The node checks signatures and permissions. The circuit covers selected transaction checks.</td></tr>
+            <tr><td>Ordering</td><td class="n">Signed checkpoints commit to a log hash. Replicas check deterministic execution of the supplied log.</td></tr>
+            <tr><td>Settlement</td><td class="n">The Rollup checks proofs against prior commitments and tracks inbox and outbox progress.</td></tr>
+            <tr><td>Prices</td><td class="n">The engine processes oracle updates. Data quality and availability depend on external sources.</td></tr>
+            <tr><td>Pool risk</td><td class="n">The engine applies margin and loss-allocation rules. Depositors can lose principal.</td></tr>
+          </tbody>
+        </table></div>
+        <h2>What is not proven</h2>
+        <p>Proofs alone cannot establish fair arrival times, complete inclusion, oracle accuracy, timely liquidation, correct treatment of every forced request or overall solvency.</p>
+        <h2>Escape hatch</h2>
+        <p>The Vault inbox accepts forced requests. Recovery depends on message processing, available state data and the contract conditions for each exit.</p>
+        <div class="dx-tw"><table class="dt">
+          <thead><tr><th>Step</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td>Submit on L1</td><td class="n">Queue a forced withdraw, cancel-all, or close.</td></tr>
+            <tr><td>Inclusion deadline</td><td class="n">An overdue pending message can make a freeze possible.</td></tr>
+            <tr><td>Freeze and exit</td><td class="n">Eligible claims require a matching proof against the frozen state. Open positions can require additional steps.</td></tr>
+          </tbody>
+        </table></div>
+      </article>
+
+      <article data-doc="markets" data-crumb="Protocol" hidden>
+        <h1>Markets</h1>
+        <p><span id="mk-count">The node lists</span> linear perpetuals with cross and isolated margin. Oracle coverage and trading sessions vary by instrument.</p>
+        <div class="dx-tw"><table class="dt">
+          <thead><tr><th>Asset class</th><th>Underlyings</th></tr></thead>
+          <tbody>
+            <tr><td>Crypto</td><td class="n m">BTC, ETH, SOL, BNB, XRP, DOGE, AVAX, LINK, SUI, HYPE</td></tr>
+            <tr><td>US equities and ETFs</td><td class="n m">AAPL, NVDA, TSLA, MSFT, AMZN, GOOGL, META, COIN, SPY, QQQ</td></tr>
+            <tr><td>Commodities</td><td class="n">Gold, silver, WTI, Brent, natural gas, copper, platinum</td></tr>
+          </tbody>
+        </table></div>
+        <h2>Sessions</h2>
+        <p>Every market trades 24/7. Equities follow the US equity session and commodities the CME Globex session. While the underlying is closed the index may move only within a band, funding stops, new exposure needs extra initial margin and the price band narrows to 2%. At the reopen the index follows its sources again.</p>
+        <h2>Price series</h2>
+        <p>Charts carry two series: <b>Last</b>, the executed trade price, and <b>Mark</b>, the median of the oracle index, the index plus a moving average of the basis, and the book mid, with clamps. Mark drives margin, funding and liquidation.</p>
+      </article>
+
+      <article data-doc="micro" data-crumb="Trading" hidden>
+        <h1>Market microstructure</h1>
+        <p>The integer matching engine determines who trades, when and at what price. Independent replicas can replay the log and compare state and event commitments.</p>
+        <div class="dx-note"><span class="lbl">Timing</span><p>Maker cancels and ladder updates apply at once. Takers wait for the configured delay.</p></div>
+        <h2>Taker delays</h2>
+        <div class="dx-tw"><table class="dt">
+          <thead><tr><th>Order class</th><th>Delay</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Maker cancel or replace</td><td class="m">0 ms</td><td class="n">Applied at once</td></tr>
+            <tr><td>Standard taker</td><td class="m">100 ms</td><td class="n">API orders, stops, take-profits and liquidation orders</td></tr>
+            <tr><td>Retail taker</td><td class="m">200 ms</td><td class="n">Co-signed by the web terminal; can fill against price-improving liquidity</td></tr>
+          </tbody>
+        </table></div>
+        <p>The web front end co-signs taker orders (market, IOC, FOK and crossing limits) as Retail. Post-only orders and stop or take-profit triggers execute as Standard.</p>
+        <h2>Protections</h2>
+        <p><b>Retail Price Improvement</b> lets makers post liquidity that only retail orders can take, and only when it beats the best public price by at least one tick. <b>Market-Maker Protection</b> pulls a maker's quotes after a fill-volume threshold. A <b>dead-man's switch</b> cancels everything when a client stops sending heartbeats, and <b>self-trade prevention</b> stops an account from matching against itself.</p>
+        <h2>Measure it yourself</h2>
+        <p>The SDK ships a latency example that places, cancels and fills orders against a running node.</p>
+        <pre>cargo run --release -p nd-sdk --example latency</pre>
+      </article>
+
+      <article data-doc="margin" data-crumb="Trading" hidden>
+        <h1>Margin and leverage</h1>
+        <p>Cross margin shares collateral across positions; larger notional exposures step into progressively higher initial and maintenance margin requirements.</p>
+        <p>Per market an account may set a leverage, which raises the initial-margin rate to the larger of the tier rate and 1/leverage, and may switch the market to <b>isolated</b> mode: the position gets its own margin bucket, and liquidation looks only at that bucket, so the rest of the account is never touched.</p>
+        <h2>Tiers on this node</h2>
+        <p class="dx-live"><label for="tier-mkt">Market</label> <select id="tier-mkt"></select> <span id="tier-max"></span></p>
+        <div class="dx-tw" id="tiers"><table class="dt"><tbody><tr><td class="n">Reading tiers from the node…</td></tr></tbody></table></div>
+      </article>
+
+      <article data-doc="liq" data-crumb="Trading" hidden>
+        <h1>Liquidation waterfall</h1>
+        <p>When account equity falls below maintenance margin, positions unwind deterministically through five stages. Liquidations start from a request anyone may send; the engine rejects it unless the account is below maintenance at a fresh mark.</p>
+        <div class="dx-tw"><table class="dt">
+          <thead><tr><th>Stage</th><th>Trigger</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td>1. Partial close</td><td class="m">equity &lt; MM</td><td class="n">Orders are cancelled and a reduce-only IOC goes to the book, bounded by the bankruptcy price.</td></tr>
+            <tr><td>2. Vault takeover</td><td class="m">equity &lt; ⅔ MM</td><td class="n">The NLPV liquidator sub-vault takes the position at mark with the remaining margin.</td></tr>
+            <tr><td>3. Insurance fund</td><td class="n">Bad debt</td><td class="n">The insurance fund pays any negative equity first.</td></tr>
+            <tr><td>4. NLPV buffer</td><td class="n">Fund depleted</td><td class="n">The parent vault pays the remainder within its caps and drawdown brake.</td></tr>
+            <tr><td>5. Indexed ADL</td><td class="n">Caps reached</td><td class="n">Opposing positions are deleveraged at mark, most profitable first.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="dx-note"><span class="lbl">Note</span><p>The insurance fund receives half of stage 1 penalties and stage 2 surpluses until it reaches its target; above target everything flows to NLPV depositors.</p></div>
+        <h2>ADL ranking</h2>
+        <p>The engine ranks opposing positions by entry price per lot. Replay checks the resulting order of auto-deleveraging. The custody proof has narrower coverage.</p>
+      </article>
+
+      <article data-doc="funding" data-crumb="Trading" hidden>
+        <h1>Funding</h1>
+        <p>Funding anchors the perpetual mark price to the composite index. <b>Positive rates mean longs pay shorts</b>, accruing continuously every second into a per-market funding index and settling into collateral the next time a position is touched. Margin and equity always include pending funding.</p>
+        <p>While an equity or commodity underlying is closed, funding stops.</p>
+        <h2>Rates right now</h2>
+        <div class="dx-tw" id="fund"><table class="dt"><tbody><tr><td class="n">Reading live funding rates…</td></tr></tbody></table></div>
+      </article>
+
+      <article data-doc="proofs" data-crumb="Settlement" hidden>
+        <h1>Validity proofs</h1>
+        <p>Signed checkpoints commit to the log. The custody circuit checks selected state transitions with its own state root and register commitments.</p>
+        <div class="dx-tw"><table class="dt">
+          <thead><tr><th>Step</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td>Log entry</td><td class="n">Sequenced in a 100 ms block.</td></tr>
+            <tr><td>Hash chain</td><td class="n">Folded into the running log hash.</td></tr>
+            <tr><td>Checkpoint</td><td class="n">Signed by the operator with Ed25519.</td></tr>
+            <tr><td>Batch proof</td><td class="n">Groth16 on BN254 covers signatures, action hashes, fill balances and the ordered operation history. The local EVM checks book rules, Merkle paths and the published changes to each leaf.</td></tr>
+            <tr><td>L1 Rollup</td><td class="n">Verified on-chain against the previous state root.</td></tr>
+          </tbody>
+        </table></div>
+        <h2>The prover</h2>
+        <p>Local v16 batches carry a 256-byte Groth16 proof and a variable-length public state witness. These appear separately as <code>proof_bytes</code> and <code>witness_bytes</code>. Proving can lag trading or stop on a replay mismatch.</p>
+        <pre>./target/release/nd-prover --dev --node http://127.0.0.1:8080 --data data/node --keys-dir data/node/settle-keys</pre>
+        <h2>Full-node re-execution</h2>
+        <p>Independent full nodes (<code>nd-fullnode</code>) replay the full log and cross-check every signed header and checkpoint.</p>
+      </article>
+
+      <article data-doc="receipts" data-crumb="Settlement" hidden>
+        <h1>Verifying receipts</h1>
+        <p>The <a data-page="receipts.html">Receipts</a> page checks log inclusion against a signed checkpoint when available. Batch labels reflect prover reports. A gap in the reports leaves settlement unknown.</p>
+        <div class="dx-tw"><table class="dt">
+          <thead><tr><th>Check</th><th>What it shows</th></tr></thead>
+          <tbody>
+            <tr><td>Entry bytes</td><td class="n">The entry downloaded from the replication log hashes to the receipt's entry hash.</td></tr>
+            <tr><td>Log hash fold</td><td class="n">The previous log hash and the entry hash fold to the receipt's log hash.</td></tr>
+            <tr><td>Checkpoint inclusion</td><td class="n">Folding the later entry hashes gives exactly the checkpoint's log hash.</td></tr>
+            <tr><td>Operator signature</td><td class="n">The checkpoint's Ed25519 signature verifies against the operator key in the genesis.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="dx-note"><span class="lbl">Note</span><p>Use <code>nd-fullnode</code> for execution replay. A browser receipt check alone establishes neither execution correctness nor L1 acceptance.</p></div>
+      </article>
+
+      <article data-doc="vaults" data-crumb="Settlement" hidden>
+        <h1>LP vaults and solvency</h1>
+        <p>The protocol pool makes markets and can take over liquidated positions. Its shares reflect trading gains and losses, funding, fees and redemption rules. Review the round-trip estimate before depositing test funds. <a data-page="pool.html">Open the Liquidity Pool</a>.</p>
+        <h2>Strategy vaults</h2>
+        <p>Strategy vaults can have operator stakes, lockups, leverage limits, drawdown brakes and performance fees. Treat vault accounting as experimental. Settlement coverage varies by operation.</p>
+        <h2>Lockups and redemptions</h2>
+        <p>Deposits have lockup tranches. Unlocked shares may redeem from free liquidity, with a possible fee. Queued redemptions depend on liquidity at future epochs. The payout can differ from the preview.</p>
+        <div class="dx-tw"><table class="dt">
+          <thead><tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>Redemption epoch</td><td class="m">60 s</td><td class="n">The engine considers queued redemptions at each boundary.</td></tr>
+            <tr><td>Liquidity reserve</td><td class="m">5%</td><td class="n">Share of vault equity never counted as free cash.</td></tr>
+            <tr><td>Unwind exit</td><td class="m">80%</td><td class="n">Target-unwind ends when the queue is at most 80% of free cash.</td></tr>
+            <tr><td>Instant exit fee</td><td class="m">10 bps</td><td class="n">Charged on the fast path and kept by the vault.</td></tr>
+          </tbody>
+        </table></div>
+      </article>
+
+      <article data-doc="sdk" data-crumb="Build" hidden>
+        <h1>SDK and API</h1>
+        <p>Submit up to 64 signed actions per transaction. HTTP 200 confirms sequencing. Check <code>ack</code> and all rejection events. A parked order can fill later. Fetch its receipt separately with <code>GET /v1/receipt/{seq}</code>.</p>
+        <p>Cancels count toward the same transaction limits. A rate refusal returns 429. Account reads and account-filtered streams are public. The Rust SDK signs and submits orders. Clients handle reconnection, reconciliation and verification. A refused Retail co-signature returns an error to the SDK. Only resubmit as Standard if that suits the order.</p>
+        <h2>Endpoints</h2>
+        <div class="dx-tw"><table class="dt">
+          <thead><tr><th>Route</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td class="m">POST /v1/tx</td><td class="n">Submit a signed transaction.</td></tr>
+            <tr><td class="m">GET /v1/stream</td><td class="n">WebSocket market data and account events.</td></tr>
+            <tr><td class="m">GET /v1/fast/book/{market}</td><td class="n">Binary WebSocket snapshots of the five best bids and asks, mark, index and sequence.</td></tr>
+            <tr><td class="m">GET /v1/fast/orders</td><td class="n">Persistent order WebSocket. Pipeline up to 32 signed transactions with distinct request IDs.</td></tr>
+            <tr><td class="m">GET /v1/markets</td><td class="n">Markets, marks, funding and margin tiers.</td></tr>
+            <tr><td class="m">GET /v1/account/{id}</td><td class="n">Balances, positions, margin and open orders.</td></tr>
+            <tr><td class="m">GET /v1/account/{id}/history</td><td class="n">Orders, fills and funding.</td></tr>
+            <tr><td class="m">GET /v1/receipt/{seq}</td><td class="n">The receipt for one log entry.</td></tr>
+            <tr><td class="m">GET /v1/pool, /v1/vaults</td><td class="n">NLPV and strategy vault state.</td></tr>
+            <tr><td class="m">GET /v1/proofs, /v1/proofs/batches</td><td class="n">Prover progress, L1 state and proven batches.</td></tr>
+            <tr><td class="m">GET /v1/candles/{market}</td><td class="n">Last or Mark candles from 1 minute to 1 week: <span class="m">interval</span>, <span class="m">source</span>, <span class="m">limit</span> (up to 1,500). <span class="m">before</span> (ms) returns the candles that open before that time, to page back; <span class="m">more</span> in the reply says whether older ones exist. Minute candles are kept for 14 days and hourly ones for a year.</td></tr>
+          </tbody>
+        </table></div>
+        <h2>Examples</h2>
+        <pre>export ND_DEV_TOKEN="$(cat "${DATA:-data/node}/dev-token")"
+cargo run --release --locked -p nd-sdk --example smoke
+cargo run --release --locked -p nd-sdk --example latency -- http://127.0.0.1:8080 32</pre>
+        <h2>Run a market maker</h2>
+        <p>These commands create a funded dev account on the running exchange. The example skews BTC quotes with inventory, pulls its quotes and checks any closing fill. Keep the node's dev token private.</p>
+        <pre>cargo build --release --locked -p nd-sdk --example bot_link
+python tools/live_mm.py --market 1 --hz 4 --seconds 60</pre>
+        <p>Inspect every action in the receipt. A crossing post-only order can be cancelled immediately. A parked IOC executes later. Read the execution sequence from account history to check its settlement.</p>
+      </article>
+
+      <article data-doc="local" data-crumb="Build" hidden>
+        <h1>Run the local stack</h1>
+        <p>Install Rust, Foundry, Python 3 and Emscripten 7.0.1. Activate the SDK and use test funds only.</p>
+        <pre>rustup target add wasm32-unknown-unknown
+cargo install --locked wasm-bindgen-cli --version 0.2.100</pre>
+        <pre>python tools/build_web.py
+bash tools/up.sh</pre>
+        <p>Open <code>http://127.0.0.1:3000</code> in a WebGPU browser. Stop the local demo with <code>bash tools/down.sh</code>.</p>
+        <p>By default all 27 markets run unrestricted synthetic flow. The prover can fall behind. Track <code>lag_entries</code> at <code>/v1/proofs</code>. For an isolated BTC demo that waits for settlement, use <code>ORACLE=sim FLOW_PROFILE=paced FLOW_MARKET=1 bash tools/up.sh</code>.</p>
+        <h2>Measure settlement capacity</h2>
+        <p>The load test starts a separate local chain and runs unrestricted traders against simulated prices. It counts only operations verified during the test. A single order can use several operations. Use <code>--require-realtime</code> to fail the test if proof lag exceeds the budget.</p>
+        <pre>cargo build --locked --release -p nd-server -p nd-sdk -p nd-mm -p nd-settle --bins --example bot_link --example reconcile
+python tools/check_flow.py --seconds 300 --maker-hz 10 --drain-timeout 180 --require-realtime --json target/flow.json</pre>
+        <p>The extra maker quotes BTC ten times a second. Omit <code>--maker-hz 10</code> to run synthetic flow alone. The report separates signed acknowledgement time from the delay until contract verification.</p>
+        <p>In a five-minute run with unrestricted synthetic flow on 27 markets and an extra maker quoting ten times per second, the local Rollup verified 111.92 order placements and 504.70 settlement operations per second during the measurement window. The oldest pending entry reached 426 ms across five-second samples. Settlement through the cutoff took another 1.08 seconds. This test used a Ryzen 7 5700 and one RTX 3050. Results depend on the order mix and hardware.</p>
+        <p>Fresh local demos use v16 on chain 31337. A saved session restores its original contracts. To test the latest checks, stop the old instance and use a new data directory with <code>DATA=data/demo-v16 ORACLE=sim bash tools/up.sh</code>. Use the same <code>DATA</code> with <code>down.sh</code>. Each version needs its own genesis and keys.</p>
+        <p>For CUDA, install nvcc and set <code>ND_CUDA_ARCH</code> to the target architecture before building. Use <code>ND_REQUIRE_GPU=1</code> to fail if CUDA is unavailable. The local v16 prover overlaps CPU witness preparation and verification with GPU proving. Use <code>ND_PROVER_TIMINGS=1</code> to see each stage in the prover log.</p>
+        <h2>Tests and simulation</h2>
+        <pre>cargo run --locked --release -p nd-sim -- --minutes 5 --seeds 25-32 --strategies reference,default
+cargo test --locked --workspace -- --test-threads=1</pre>
+      </article>
+
+    </div>
+
+    <aside class="dx-rail" aria-label="On this page">
+      <div class="dx-toc" id="dx-toc"></div>
+      <div class="dx-card">
+        <b>Quick reference</b>
+        <div class="line"><span class="k">Markets</span><span class="m" id="qr-mk">–</span></div>
+        <div class="line"><span class="k">Asset classes</span><span>Crypto, US equities, commodities</span></div>
+        <div class="line"><span class="k">Taker delay</span><span class="m">100 / 200 ms</span></div>
+        <div class="line"><span class="k">Liquidation stages</span><span class="m">5</span></div>
+        <div class="line"><span class="k">Price series</span><span>Last and Mark</span></div>
+        <div class="line"><span class="k">Proofs</span><span>Groth16 (BN254)</span></div>
+      </div>
+      <div class="dx-card">
+        <b>In the source</b>
+        <span class="dx-src" title="Path in the repository">tools/up.sh</span>
+        <span class="dx-src" title="Path in the repository">crates/nd-engine</span>
+        <span class="dx-src" title="Path in the repository">crates/nd-settle/src/circuit.rs</span>
+      </div>
+    </aside>
+  </div>
+
+</div></div></main>
+<script>
+window.ND = { node: "http://127.0.0.1:8080" };
+</script>
+<script type="module" src="page-docs.js"></script>
+</body>
+</html>

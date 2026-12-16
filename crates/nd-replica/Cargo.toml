@@ -1,0 +1,18 @@
+[package]
+name = "nd-replica"
+description = "Neodymium replica: engine + state tree; builds or verifies block headers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nd-types.workspace = true
+nd-crypto.workspace = true
+nd-tree.workspace = true
+nd-engine.workspace = true
+borsh.workspace = true
+
+[dev-dependencies]
+nd-engine = { workspace = true, features = ["testkit"] }

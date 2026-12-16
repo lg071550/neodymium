@@ -1,0 +1,13 @@
+[package]
+name = "nd-crypto"
+description = "Neodymium hashing, signatures and Merkle commitments (protocol-agnostic)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+borsh.workspace = true
+sha2.workspace = true
+ed25519-dalek.workspace = true

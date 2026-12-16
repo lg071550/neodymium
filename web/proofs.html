@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-theme="neodymium" data-pair="theme" data-radius="crisp" data-density="regular" data-ticket="right">
+<head>
+<meta charset="utf-8">
+<title>Neodymium · Proofs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+try { const p = JSON.parse(localStorage.getItem("nd.ui") || "{}"); if (p.pv !== 4) { p.theme = "neodymium"; p.pair = "theme"; } for (const k of ["theme", "pair", "radius", "density", "ticket", "sound"]) if (p[k]) document.documentElement.dataset[k] = p[k]; } catch (e) {}
+</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="proofs">
+<script src="shell.js"></script>
+<main class="sh-main" id="view"><div class="sh-wrap">
+
+  <div class="strip" aria-label="Proof summary">
+    <div class="strip-id">
+      <h1>Proofs</h1>
+      <span class="lbl">Prover reports and L1 settlement</span>
+    </div>
+    <div class="skv"><span>Sequencer head</span><span id="s-head">–</span></div>
+    <div class="skv"><span>Reported head</span><span id="s-proven">–</span></div>
+    <div class="skv"><span>Proof lag</span><span id="s-lag">–</span></div>
+    <div class="skv"><span id="s-last-k">Last batch on L1</span><span id="s-last">–</span></div>
+    <div class="skv"><span>L1 batches</span><span id="s-count">–</span></div>
+    <div class="strip-sp"></div>
+    <span class="sh-pill" id="health"><span class="ab-dot" aria-hidden="true"></span><span>Prover status</span></span>
+  </div>
+
+  <div class="desk">
+    <section class="panel" aria-label="Proving pipeline" style="flex:none">
+      <div class="pr-pipe" id="pipe"></div>
+    </section>
+
+    <div class="pr-row">
+      <section class="panel pf-wide" aria-label="Prove time per batch">
+        <div class="ph">
+          <h2 class="pt">Prove time, last 60 batches</h2>
+          <span class="m lbl" id="pt-stats"></span>
+          <div class="ph-sp"></div>
+          <span class="pr-lg">
+            <span><i class="b-fin"></i>L1 reported</span>
+            <span><i class="b-pro"></i>Local proof</span>
+            <span><i class="b-run"></i>Proving</span>
+          </span>
+        </div>
+        <div class="pr-chart" id="pt-chart"></div>
+      </section>
+
+      <section class="panel pf-side" aria-label="Operator checkpoint">
+        <div class="ph rx-head"><h2 class="pt">Latest operator checkpoint</h2><span class="m lbl" id="cp-age"></span></div>
+        <div class="pr-cp">
+          <div class="two">
+            <div class="kv2"><span class="lbl">Log entry</span><span class="m" id="cp-seq">–</span></div>
+            <div class="kv2"><span class="lbl">Interval</span><span class="m" id="cp-int">–</span></div>
+          </div>
+          <div class="kv2"><span class="lbl">Log hash</span><span class="hash" id="cp-hash">–</span></div>
+          <div class="kv2"><span class="lbl">Operator public key (Ed25519)</span><span class="hash" id="cp-key">–</span></div>
+          <div class="kv2"><span class="lbl">Signature</span><span class="hash d" id="cp-sig">–</span></div>
+          <div class="ph-sp"></div>
+          <button type="button" class="ab-pri" id="check" disabled>Check signature in browser</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel pr-batches" aria-label="Recent batches">
+      <div class="ph rx-head"><h2 class="pt">Recent batches</h2><a class="ph-a" id="doc-link" href="docs.html#proofs">Settlement architecture</a></div>
+      <div class="scroll" id="batches"></div>
+    </section>
+  </div>
+
+</div></main>
+<script>
+window.ND = { node: "http://127.0.0.1:8080" };
+</script>
+<script type="module" src="page-proofs.js"></script>
+</body>
+</html>

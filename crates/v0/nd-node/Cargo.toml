@@ -1,0 +1,22 @@
+[package]
+name = "nd-v0-node"
+description = "v0 reference model (frozen): Neodymium sequencer, batch log, simulator and verifier binaries"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nd-types = { package = "nd-v0-types", path = "../nd-types" }
+nd-crypto = { package = "nd-v0-crypto", path = "../nd-crypto" }
+nd-engine = { package = "nd-v0-engine", path = "../nd-engine" }
+borsh.workspace = true
+
+[[bin]]
+name = "nd-v0-sim"
+path = "src/bin/sim.rs"
+
+[[bin]]
+name = "nd-v0-verify"
+path = "src/bin/verify.rs"

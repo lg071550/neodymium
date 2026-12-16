@@ -1,0 +1,15 @@
+[package]
+name = "nd-sim"
+description = "In-process market simulator: the built-in market maker against scripted flow"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nd-types.workspace = true
+nd-engine.workspace = true
+nd-mm = { path = "../nd-mm" }
+nd-zk = { path = "../nd-zk" }
+serde_json.workspace = true

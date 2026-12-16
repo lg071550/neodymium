@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="neodymium" data-pair="theme" data-radius="crisp" data-density="regular" data-ticket="right">
+<head>
+<meta charset="utf-8">
+<title>Neodymium · Receipts</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+try { const p = JSON.parse(localStorage.getItem("nd.ui") || "{}"); if (p.pv !== 4) { p.theme = "neodymium"; p.pair = "theme"; } for (const k of ["theme", "pair", "radius", "density", "ticket", "sound"]) if (p[k]) document.documentElement.dataset[k] = p[k]; } catch (e) {}
+</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="receipts">
+<script src="shell.js"></script>
+<main class="sh-main" id="view"><div class="sh-wrap">
+
+  <div class="strip" aria-label="Receipt summary">
+    <div class="strip-id">
+      <h1>Receipts</h1>
+      <span class="lbl">Fill receipts and reported settlement</span>
+    </div>
+    <div class="skv"><span>Fills, 30 days</span><span id="s-n">–</span></div>
+    <div class="skv"><span>No report</span><span id="s-wait">–</span></div>
+    <div class="skv"><span>Proof reported</span><span id="s-pro">–</span></div>
+    <div class="skv"><span>L1 reported</span><span id="s-fin">–</span></div>
+    <div class="skv"><span>Median to L1 report</span><span id="s-med">–</span></div>
+    <div class="skv"><span>Fees paid, 30 days</span><span id="s-fee">–</span></div>
+    <div class="strip-sp"></div>
+    <button type="button" class="ab-ghost" id="csv">Export CSV</button>
+  </div>
+
+  <div class="desk">
+    <div class="rx-main" id="rx">
+      <section class="panel rx-fills" aria-label="Fills">
+        <div class="ph">
+          <div class="tablist" id="filters" role="tablist" aria-label="Settlement"></div>
+          <div class="ph-sp"></div>
+          <label class="rx-search">
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.8 10.8L14 14"/></svg>
+            <input id="q" aria-label="Search by fill, market or batch" placeholder="Fill, market or batch" autocomplete="off">
+          </label>
+        </div>
+        <div class="scroll" id="rows"></div>
+        <div class="rx-foot"><span class="lbl" id="count"></span><span><button type="button" class="ab-ghost sm" id="prev">Previous</button><button type="button" class="ab-ghost sm" id="next">Next</button></span></div>
+      </section>
+
+      <aside class="panel rx-aside" aria-label="Receipt" id="aside">
+        <div class="ph rx-head"><span style="font-weight:600">Fill</span></div>
+        <div class="empty" style="min-height:360px"></div>
+      </aside>
+    </div>
+  </div>
+
+</div></main>
+<script>
+window.ND = { node: "http://127.0.0.1:8080" };
+</script>
+<script type="module" src="page-receipts.js"></script>
+</body>
+</html>

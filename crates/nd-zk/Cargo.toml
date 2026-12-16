@@ -1,0 +1,24 @@
+[package]
+name = "nd-zk"
+description = "Settlement circuit primitives: Poseidon, Baby Jubjub EdDSA, sparse Merkle trees; native and in-circuit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nd-types.workspace = true
+ark-ff = { version = "0.6", features = ["asm", "parallel"] }
+ark-ec = { version = "0.6", features = ["parallel"] }
+ark-poly = { version = "0.6", features = ["parallel"] }
+ark-std = { version = "0.6", features = ["parallel"] }
+ark-bn254 = { version = "0.6", features = ["asm"] }
+ark-ed-on-bn254 = { version = "0.6", features = ["r1cs"] }
+ark-relations = "0.6"
+ark-r1cs-std = "0.6"
+ark-crypto-primitives = { version = "0.6.1", features = ["sponge", "constraints", "crh"] }
+ark-groth16 = { version = "0.6", features = ["parallel"] }
+ark-snark = "0.6"
+ark-serialize = "0.6"
+sha2.workspace = true

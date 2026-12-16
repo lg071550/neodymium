@@ -1,0 +1,19 @@
+[package]
+name = "nd-node"
+description = "Neodymium node: ingest log on disk, sealing, signed checkpoints, receipts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nd-types.workspace = true
+nd-crypto.workspace = true
+nd-engine.workspace = true
+nd-replica.workspace = true
+borsh.workspace = true
+crc32fast.workspace = true
+
+[dev-dependencies]
+nd-engine = { workspace = true, features = ["testkit"] }

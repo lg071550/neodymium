@@ -1,0 +1,11 @@
+TradingView Lightweight Charts
+
+lightweight-charts.standalone.production.js is version 5.4.0 of Lightweight Charts
+(https://github.com/tradingview/lightweight-charts), with the license header moved to this notice, under the Apache License 2.0 in LICENSE.
+
+TradingView Lightweight Charts™
+Copyright (c) 2026 TradingView, Inc. https://www.tradingview.com/
+
+The licence asks for this notice and a link to https://www.tradingview.com/ on the page that shows the chart. The chart keeps the library's attribution logo on (layout.attributionLogo), which is that link.
+
+Licensed under Apache License 2.0 https://www.apache.org/licenses/LICENSE-2.0

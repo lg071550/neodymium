@@ -1,0 +1,11 @@
+[package]
+name = "nd-types"
+description = "Neodymium protocol types: ingest entries, transactions, actions, events, receipts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+borsh.workspace = true

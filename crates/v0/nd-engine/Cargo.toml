@@ -1,0 +1,13 @@
+[package]
+name = "nd-v0-engine"
+description = "v0 reference model (frozen): Neodymium deterministic matching engine and state transition function"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nd-types = { package = "nd-v0-types", path = "../nd-types" }
+nd-crypto = { package = "nd-v0-crypto", path = "../nd-crypto" }
+borsh.workspace = true
